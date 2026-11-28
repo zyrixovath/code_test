@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: dynamic_dwell
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dynamic_dwell"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      ENVIRONMENT: development
+      SEED_DEMO_DATA: "true"
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/dynamic_dwell
+      REDIS_URL: redis://redis:6379/0
+      OPS_API_KEY: ${OPS_API_KEY:-local-ops-secret-change-before-use}
+      CAB_API_KEY: ${CAB_API_KEY:-local-cab-secret-change-before-use}
+      CRM_API_KEY: ${CRM_API_KEY:-local-crm-secret-change-before-use}
+      STATION_MASTER_API_KEY: ${STATION_MASTER_API_KEY:-local-station-master-secret-change-before-use}
+      GUARD_API_KEY: ${GUARD_API_KEY:-local-guard-secret-change-before-use}
+      PUBLIC_CACHE_TTL_SEC: "1800"
+      MAX_AUTO_EXTENSION_SEC: "120"
+      CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-http://localhost:5173}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
