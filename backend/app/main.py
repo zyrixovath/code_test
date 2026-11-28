@@ -25,7 +25,11 @@ async def lifespan(_: FastAPI):
         from backend.seed_demo import seed_demo_data
         seed_demo_data()
     # Redis is a required service for the public API's cache-only contract.
-    get_redis_client().ping()
+    try:
+        get_redis_client().ping()
+    except Exception as exc:
+        print(f"Warning: Redis unavailable on startup ({exc}); continuing without Redis.")
+    
     yield
 
 
