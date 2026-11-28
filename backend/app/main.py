@@ -92,3 +92,8 @@ async def cab_websocket(websocket: WebSocket, train_no: str, token: str | None =
                 await websocket.send_json({"event": "pong"})
     except WebSocketDisconnect:
         websocket_manager.disconnect(channel, websocket)
+
+
+@app.get("/")
+def home():
+    return {"status": "running"}
