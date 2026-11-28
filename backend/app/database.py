@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql+psycopg://postgres:postgres@localhost:5432/dynamic_dwell",
+    "sqlite:///./dynamic_dwell.db",
 )
 
 _engine_kwargs: dict[str, object] = {"pool_pre_ping": True}
